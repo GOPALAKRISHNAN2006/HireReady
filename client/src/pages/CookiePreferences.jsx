@@ -44,6 +44,7 @@ const CookiePreferencesPage = () => {
         title="Cookie Preferences | HireReady"
         description="Manage your privacy settings and cookie preferences for HireReady."
         canonical="/cookie-preferences"
+        robots="noindex, follow"
       />
 
       {/* Header */}

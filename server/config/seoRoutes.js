@@ -154,7 +154,7 @@ const PUBLIC_SEO_ROUTES = {
     title: 'Cookie Preferences | HireReady',
     description: 'Manage your privacy settings and cookie consent choices for HireReady.',
     canonical: `${BASE_URL}/cookie-preferences`,
-    robots: 'index, follow',
+    robots: 'noindex, follow',
     ogTitle: 'Cookie Preferences | HireReady',
     ogDescription: 'Manage your privacy settings and cookie consent choices for HireReady.',
     ogUrl: `${BASE_URL}/cookie-preferences`,
