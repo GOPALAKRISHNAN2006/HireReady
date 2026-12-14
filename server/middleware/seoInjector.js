@@ -25,8 +25,11 @@ function injectSeoMetadata(htmlTemplate, reqPath) {
     return htmlTemplate;
   }
 
-  const meta = getSeoMetadataForPath(reqPath);
-  const routeBodyHtml = getPreRenderedBodyForPath(reqPath);
+  const cleanPath =
+    !reqPath || reqPath === '/' ? '/' : String(reqPath).split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+
+  const meta = getSeoMetadataForPath(cleanPath);
+  const routeBodyHtml = getPreRenderedBodyForPath(cleanPath);
 
   // 1. Remove any legacy/static SEO head tags to avoid duplicates
   let cleanedHtml = htmlTemplate
@@ -37,6 +40,29 @@ function injectSeoMetadata(htmlTemplate, reqPath) {
     .replace(/<link\s+rel=["']canonical["'][^>]*\/?>/gi, '')
     .replace(/<meta\s+property=["']og:[^"']+["'][^>]*\/?>/gi, '')
     .replace(/<meta\s+name=["']twitter:[^"']+["'][^>]*\/?>/gi, '');
+
+  // Keep WebSite structured data strictly on the homepage per Google Site Names guidelines
+  if (cleanPath !== '/') {
+    cleanedHtml = cleanedHtml.replace(
+      /<script\s+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+      (fullMatch, jsonContent) => {
+        try {
+          const parsed = JSON.parse(jsonContent);
+          if (Array.isArray(parsed['@graph'])) {
+            const filteredGraph = parsed['@graph'].filter(node => node['@type'] !== 'WebSite');
+            if (filteredGraph.length === parsed['@graph'].length) {
+              return fullMatch;
+            }
+            const updated = { ...parsed, '@graph': filteredGraph };
+            return `<script type="application/ld+json">\n    ${JSON.stringify(updated, null, 2).replace(/\n/g, '\n    ')}\n    </script>`;
+          }
+        } catch {
+          return fullMatch;
+        }
+        return fullMatch;
+      }
+    );
+  }
 
   // 2. Construct the single, fresh SEO head block
   const seoHeadTags = `
